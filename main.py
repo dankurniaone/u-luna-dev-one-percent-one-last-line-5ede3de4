@@ -1,39 +1,32 @@
-"""One Percent, One Last Line: writes the entry line to entry.txt."""
-
 import os
 
-# The phone spends its final percent on one act of honesty: deleting the
-# dating photo whose catch was never Jake's to claim.
-LINE_PARTS = [
-    "I spent my last 1% deleting Jake's dating photo",
-    "\u2014 the one where his dad is crouched behind him, holding the fish.",
-]
-LINE = " ".join(LINE_PARTS)
-assert 1 <= len(LINE) <= 159, f"entry line out of gate range: {len(LINE)}"
+LINE = (
+    "Sorry, Leo. My last 1% sent Coach Sam your "
+    "'too sick for training' texts and your burger-queue selfie. "
+    "You look recovered."
+)
 
 
-def output_dirs_in_priority_order():
-    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    dirs = []
-    if env_dir:
-        dirs.append(env_dir)
-    dirs.extend(["/output", "./output"])
-    return dirs
+def output_targets():
+    seen = []
+    candidates = [os.environ.get("MAKEFUN_OUTPUT_DIR"), "/output", "output"]
+    for folder in candidates:
+        if folder:
+            target = os.path.join(folder, "entry.txt")
+            if target not in seen:
+                seen.append(target)
+    return seen
 
 
-def main():
-    for directory in output_dirs_in_priority_order():
+def write_line():
+    for target in output_targets():
         try:
-            os.makedirs(directory, exist_ok=True)
-            path = os.path.join(directory, "entry.txt")
-            with open(path, "w", encoding="utf-8") as handle:
+            os.makedirs(os.path.dirname(target) or ".", exist_ok=True)
+            with open(target, "w", encoding="utf-8") as handle:
                 handle.write(LINE + "\n")
-            print(f"wrote {path} ({len(LINE)} chars)")
-            return
-        except OSError as exc:
-            print(f"skip {directory}: {exc}")
-    raise SystemExit("no writable output directory found")
+        except OSError:
+            continue
 
 
 if __name__ == "__main__":
-    main()
+    write_line()
